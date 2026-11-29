@@ -6,7 +6,7 @@
     style="width:100%;min-height:85vh;height:1100px;border:0;border-radius:12px;background:#090b10;display:block;"
     allow="autoplay; fullscreen; picture-in-picture"
     allowfullscreen
-    loading="lazy">
+    loading="eager">
   </iframe>
 
   <!-- Direct Play Button Box (Outside Player Frame, English for International Audience) -->
@@ -28,7 +28,7 @@
 
   <div id="adsterra-banner-wrap" style="width:100%;max-width:100%;margin:16px auto 0;padding:8px 0;text-align:center;overflow:hidden;">
     <script>
-      atOptions = {
+      var atOptions = {
         'key' : '9ef2f214d7ca62783d70afe04b414137',
         'format' : 'iframe',
         'height' : 250,
@@ -67,16 +67,17 @@
 
   </div>
 </div>
+
 <script>
 (function () {
-  // ID film manual jika link dibagikan tanpa ?id=...
-  var MANUAL_MOVIE_ID = ""; // contoh: "12345"
+  // 1. ID default (bisa diisi ID IMDb seperti "tt32558705" atau ID biasa)
+  var MANUAL_MOVIE_ID = "";
 
-  // Parameter query/path yang akan ditambahkan ke iframe jika ada ID
-  var FRAME_PARAM = "?id="; // ubah jika server player memakai format lain, misal "/e/" atau "?watch="
+  // 2. Format parameter ke iframe (sesuaikan dengan server player Anda, misal "?id=", "?imdb=", atau "/embed/")
+  var FRAME_PARAM = "?id=";
 
-  // Opsional: tambahkan parameter ID ke tombol jika diperlukan (biarkan kosong jika link tombol tetap statis)
-  var LINK_ID_PARAM = ""; // contoh: "&id=" atau "?subid="
+  // 3. Opsional: teruskan ID ke tombol Play Now & Fast Mirror (biarkan kosong jika link tombol statis)
+  var LINK_ID_PARAM = ""; // contoh: "?subid=" atau "&id="
 
   function decodeB64(val) {
     if (!val) return "";
@@ -88,9 +89,21 @@
     }
   }
 
+  // Membersihkan & mengekstrak ID IMDb (tt1234567+) walau ditempel sebagai URL IMDb penuh
+  function normalizeMovieId(raw) {
+    if (!raw) return "";
+    var cleaned = raw.trim();
+    var imdbMatch = cleaned.match(/\b(tt\d{7,10})\b/i);
+    if (imdbMatch) {
+      return imdbMatch[1].toLowerCase();
+    }
+    return cleaned;
+  }
+
   var params = new URLSearchParams(window.location.search);
   var hashVal = window.location.hash ? window.location.hash.replace(/^#/, "").trim() : "";
-  var movieId = (params.get("id") || params.get("v") || hashVal || MANUAL_MOVIE_ID).trim();
+  var rawInput = params.get("id") || params.get("imdb") || params.get("v") || hashVal || MANUAL_MOVIE_ID;
+  var movieId = normalizeMovieId(rawInput);
 
   var frame = document.getElementById("moviestream-frame");
   if (frame) {
@@ -98,9 +111,12 @@
     if (baseSrc) {
       if (movieId) {
         var cleanBase = baseSrc.replace(/\/+$/, "");
+        var sep = baseSrc.indexOf("?") !== -1 && FRAME_PARAM.startsWith("?")
+          ? "&" + FRAME_PARAM.slice(1)
+          : FRAME_PARAM;
         frame.src = FRAME_PARAM.startsWith("/")
           ? cleanBase + FRAME_PARAM + encodeURIComponent(movieId)
-          : baseSrc + FRAME_PARAM + encodeURIComponent(movieId);
+          : baseSrc + sep + encodeURIComponent(movieId);
       } else {
         frame.src = baseSrc;
       }
