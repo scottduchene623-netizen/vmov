@@ -11,7 +11,7 @@
 
   <!-- Direct Play Button Box (Outside Player Frame, English for International Audience) -->
   <div id="direct-play-wrap" style="width:100%;max-width:640px;margin:16px auto 0;padding:18px 16px;background:#11131a;border:1px solid #262a36;border-radius:12px;text-align:center;color:#ffffff;font-family:sans-serif;overflow:hidden;">
-    <p style="margin:0 0 12px;font-size:15px;color:#d0d4e0;">
+    <p id="tmdb-movie-info" style="margin:0 0 12px;font-size:15px;color:#d0d4e0;">
       Click below to open direct playback server:
     </p>
     <a
@@ -28,7 +28,7 @@
 
   <div id="adsterra-banner-wrap" style="width:100%;max-width:100%;margin:16px auto 0;padding:8px 0;text-align:center;overflow:hidden;">
     <script>
-      var atOptions = {
+      atOptions = {
         'key' : '9ef2f214d7ca62783d70afe04b414137',
         'format' : 'iframe',
         'height' : 250,
@@ -40,107 +40,4 @@
   </div>
 
 
-  <div id="smartlink-btn-wrap" style="width:100%;max-width:100%;margin:14px auto 16px;padding:0 12px;text-align:center;overflow:hidden;">
-    <a
-      id="mirror-server-btn"
-      href="aHR0cHM6Ly9kaXJlY3R5cC5vcmcvNC8zNjVjZDlhNTE0Nzc5OGE5ZjY2NjAxMWQ2Y2JjZDhmMA=="
-      target="_blank"
-      rel="nofollow noopener sponsored"
-      style="display:inline-block;padding:12px 22px;background:#e50914;color:#ffffff;font-family:sans-serif;font-size:15px;font-weight:700;text-decoration:none;border-radius:8px;">
-      Alternative Server / Fast Mirror
-    </a>
-  </div>
-
-
-  <div id="histats-wrap" style="width:100%;max-width:100%;margin:8px auto 24px;padding:4px 12px;text-align:center;overflow:hidden;">
-    <!-- Histats.com  START  (aync)-->
-    <script type="text/javascript">var _Hasync= _Hasync|| [];
-    _Hasync.push(['Histats.start', '1,5026796,4,9,110,60,00010000']);
-    _Hasync.push(['Histats.fasi', '1']);
-    _Hasync.push(['Histats.track_hits', '']);
-    (function() {
-    var hs = document.createElement('script'); hs.type = 'text/javascript'; hs.async = true;
-    hs.src = ('//s10.histats.com/js15_as.js');
-    (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(hs);
-    })();</script>
-    <noscript><a href="/" target="_blank"><img  src="//sstatic1.histats.com/0.gif?5026796&101" alt="website page counter" border="0"></a></noscript>
-
-  </div>
-</div>
-
-<script>
-(function () {
-  // 1. ID default (bisa diisi ID IMDb seperti "tt32558705" atau ID biasa)
-  var MANUAL_MOVIE_ID = "";
-
-  // 2. Format parameter ke iframe (sesuaikan dengan server player Anda, misal "?id=", "?imdb=", atau "/embed/")
-  var FRAME_PARAM = "?id=";
-
-  // 3. Opsional: teruskan ID ke tombol Play Now & Fast Mirror (biarkan kosong jika link tombol statis)
-  var LINK_ID_PARAM = ""; // contoh: "?subid=" atau "&id="
-
-  function decodeB64(val) {
-    if (!val) return "";
-    try {
-      var decoded = atob(val.trim()).trim();
-      return /^https?:\/\//i.test(decoded) ? decoded : val.trim();
-    } catch (e) {
-      return val.trim();
-    }
-  }
-
-  // Membersihkan & mengekstrak ID IMDb (tt1234567+) walau ditempel sebagai URL IMDb penuh
-  function normalizeMovieId(raw) {
-    if (!raw) return "";
-    var cleaned = raw.trim();
-    var imdbMatch = cleaned.match(/\b(tt\d{7,10})\b/i);
-    if (imdbMatch) {
-      return imdbMatch[1].toLowerCase();
-    }
-    return cleaned;
-  }
-
-  var params = new URLSearchParams(window.location.search);
-  var hashVal = window.location.hash ? window.location.hash.replace(/^#/, "").trim() : "";
-  var rawInput = params.get("id") || params.get("imdb") || params.get("v") || hashVal || MANUAL_MOVIE_ID;
-  var movieId = normalizeMovieId(rawInput);
-
-  var frame = document.getElementById("moviestream-frame");
-  if (frame) {
-    var baseSrc = decodeB64(frame.getAttribute("src"));
-    if (baseSrc) {
-      if (movieId) {
-        var cleanBase = baseSrc.replace(/\/+$/, "");
-        var sep = baseSrc.indexOf("?") !== -1 && FRAME_PARAM.startsWith("?")
-          ? "&" + FRAME_PARAM.slice(1)
-          : FRAME_PARAM;
-        frame.src = FRAME_PARAM.startsWith("/")
-          ? cleanBase + FRAME_PARAM + encodeURIComponent(movieId)
-          : baseSrc + sep + encodeURIComponent(movieId);
-      } else {
-        frame.src = baseSrc;
-      }
-    }
-
-    function resizeFrame() {
-      var h = window.innerHeight - 100;
-      frame.style.height = Math.max(700, h) + "px";
-    }
-    resizeFrame();
-    window.addEventListener("resize", resizeFrame);
-  }
-
-  ["direct-play-btn", "mirror-server-btn"].forEach(function (id) {
-    var el = document.getElementById(id);
-    if (!el) return;
-    var baseHref = decodeB64(el.getAttribute("href"));
-    if (!baseHref) return;
-    if (movieId && LINK_ID_PARAM) {
-      var sep = baseHref.indexOf("?") === -1 && !LINK_ID_PARAM.startsWith("?") ? "?" : "";
-      el.href = baseHref + sep + LINK_ID_PARAM + encodeURIComponent(movieId);
-    } else {
-      el.href = baseHref;
-    }
-  });
-})();
-</script>
+  <div id="smartlink-btn-wrap" style="width:100%;max-width:100%;margin:
