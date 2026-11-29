@@ -1,13 +1,12 @@
 <div id="moviestream-wp-wrap" style="width:100%;max-width:1500px;margin:0 auto;">
   <iframe
     id="moviestream-frame"
-    src=""
-    data-encoded-src="aHR0cHM6Ly9pZmxpeGRhaWx5LW1haW4uc2NvdHRkdWNoZW5lNjIzLndvcmtlcnMuZGV2Lw=="
+    src="aHR0cHM6Ly9pZmxpeGRhaWx5LW1haW4uc2NvdHRkdWNoZW5lNjIzLndvcmtlcnMuZGV2Lw=="
     title="MOVIE STREAM"
     style="width:100%;min-height:85vh;height:1100px;border:0;border-radius:12px;background:#090b10;display:block;"
     allow="autoplay; fullscreen; picture-in-picture"
     allowfullscreen
-    loading="eager">
+    loading="lazy">
   </iframe>
 
   <!-- Direct Play Button Box (Outside Player Frame, English for International Audience) -->
@@ -16,8 +15,8 @@
       Click below to open direct playback server:
     </p>
     <a
-      href="#"
-      data-encoded-href="aHR0cHM6Ly9kaXJlY3R5cC5vcmcvNC8zNjVjZDlhNTE0Nzc5OGE5ZjY2NjAxMWQ2Y2JjZDhmMA=="
+      id="direct-play-btn"
+      href="aHR0cHM6Ly9kaXJlY3R5cC5vcmcvNC8zNjVjZDlhNTE0Nzc5OGE5ZjY2NjAxMWQ2Y2JjZDhmMA=="
       target="_blank"
       rel="nofollow noopener sponsored"
       style="display:inline-flex;align-items:center;gap:8px;padding:12px 24px;background:#e50914;color:#ffffff;font-size:15px;font-weight:700;text-decoration:none;border-radius:8px;">
@@ -26,9 +25,10 @@
     </a>
   </div>
 
+
   <div id="adsterra-banner-wrap" style="width:100%;max-width:100%;margin:16px auto 0;padding:8px 0;text-align:center;overflow:hidden;">
     <script>
-      var atOptions = {
+      atOptions = {
         'key' : '9ef2f214d7ca62783d70afe04b414137',
         'format' : 'iframe',
         'height' : 250,
@@ -39,10 +39,11 @@
     <script data-cfasync="false" src="https://bancadeltempoidea.org/22/9ef2f214d7ca62783d70afe04b414137"></script>
   </div>
 
+
   <div id="smartlink-btn-wrap" style="width:100%;max-width:100%;margin:14px auto 16px;padding:0 12px;text-align:center;overflow:hidden;">
     <a
-      href="#"
-      data-encoded-href="aHR0cHM6Ly9kaXJlY3R5cC5vcmcvNC8zNjVjZDlhNTE0Nzc5OGE5ZjY2NjAxMWQ2Y2JjZDhmMA=="
+      id="mirror-server-btn"
+      href="aHR0cHM6Ly9kaXJlY3R5cC5vcmcvNC8zNjVjZDlhNTE0Nzc5OGE5ZjY2NjAxMWQ2Y2JjZDhmMA=="
       target="_blank"
       rel="nofollow noopener sponsored"
       style="display:inline-block;padding:12px 22px;background:#e50914;color:#ffffff;font-family:sans-serif;font-size:15px;font-weight:700;text-decoration:none;border-radius:8px;">
@@ -50,43 +51,59 @@
     </a>
   </div>
 
+
   <div id="histats-wrap" style="width:100%;max-width:100%;margin:8px auto 24px;padding:4px 12px;text-align:center;overflow:hidden;">
     <!-- Histats.com  START  (aync)-->
-    <script type="text/javascript">
-      var _Hasync = _Hasync || [];
-      _Hasync.push(['Histats.start', '1,5026796,4,9,110,60,00010000']);
-      _Hasync.push(['Histats.fasi', '1']);
-      _Hasync.push(['Histats.track_hits', '']);
-      (function() {
-        var hs = document.createElement('script');
-        hs.type = 'text/javascript';
-        hs.async = true;
-        hs.src = ('//s10.histats.com/js15_as.js');
-        (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(hs);
-      })();
-    </script>
-    <noscript><a href="/" target="_blank"><img src="//sstatic1.histats.com/0.gif?5026796&101" alt="website page counter" border="0"></a></noscript>
+    <script type="text/javascript">var _Hasync= _Hasync|| [];
+    _Hasync.push(['Histats.start', '1,5026796,4,9,110,60,00010000']);
+    _Hasync.push(['Histats.fasi', '1']);
+    _Hasync.push(['Histats.track_hits', '']);
+    (function() {
+    var hs = document.createElement('script'); hs.type = 'text/javascript'; hs.async = true;
+    hs.src = ('//s10.histats.com/js15_as.js');
+    (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(hs);
+    })();</script>
+    <noscript><a href="/" target="_blank"><img  src="//sstatic1.histats.com/0.gif?5026796&101" alt="website page counter" border="0"></a></noscript>
+
   </div>
 </div>
-
 <script>
 (function () {
-  function decodeSafe(b64) {
+  // ID film manual jika link dibagikan tanpa ?id=...
+  var MANUAL_MOVIE_ID = ""; // contoh: "12345"
+
+  // Parameter query/path yang akan ditambahkan ke iframe jika ada ID
+  var FRAME_PARAM = "?id="; // ubah jika server player memakai format lain, misal "/e/" atau "?watch="
+
+  // Opsional: tambahkan parameter ID ke tombol jika diperlukan (biarkan kosong jika link tombol tetap statis)
+  var LINK_ID_PARAM = ""; // contoh: "&id=" atau "?subid="
+
+  function decodeB64(val) {
+    if (!val) return "";
     try {
-      var decoded = atob(b64).trim();
-      if (/^https?:\/\//i.test(decoded)) {
-        return decoded;
-      }
-    } catch (e) {}
-    return "";
+      var decoded = atob(val.trim()).trim();
+      return /^https?:\/\//i.test(decoded) ? decoded : val.trim();
+    } catch (e) {
+      return val.trim();
+    }
   }
+
+  var params = new URLSearchParams(window.location.search);
+  var hashVal = window.location.hash ? window.location.hash.replace(/^#/, "").trim() : "";
+  var movieId = (params.get("id") || params.get("v") || hashVal || MANUAL_MOVIE_ID).trim();
 
   var frame = document.getElementById("moviestream-frame");
   if (frame) {
-    var encodedSrc = frame.getAttribute("data-encoded-src");
-    var realSrc = decodeSafe(encodedSrc);
-    if (realSrc) {
-      frame.src = realSrc;
+    var baseSrc = decodeB64(frame.getAttribute("src"));
+    if (baseSrc) {
+      if (movieId) {
+        var cleanBase = baseSrc.replace(/\/+$/, "");
+        frame.src = FRAME_PARAM.startsWith("/")
+          ? cleanBase + FRAME_PARAM + encodeURIComponent(movieId)
+          : baseSrc + FRAME_PARAM + encodeURIComponent(movieId);
+      } else {
+        frame.src = baseSrc;
+      }
     }
 
     function resizeFrame() {
@@ -97,11 +114,16 @@
     window.addEventListener("resize", resizeFrame);
   }
 
-  var encodedLinks = document.querySelectorAll("[data-encoded-href]");
-  encodedLinks.forEach(function (el) {
-    var realHref = decodeSafe(el.getAttribute("data-encoded-href"));
-    if (realHref) {
-      el.setAttribute("href", realHref);
+  ["direct-play-btn", "mirror-server-btn"].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var baseHref = decodeB64(el.getAttribute("href"));
+    if (!baseHref) return;
+    if (movieId && LINK_ID_PARAM) {
+      var sep = baseHref.indexOf("?") === -1 && !LINK_ID_PARAM.startsWith("?") ? "?" : "";
+      el.href = baseHref + sep + LINK_ID_PARAM + encodeURIComponent(movieId);
+    } else {
+      el.href = baseHref;
     }
   });
 })();
