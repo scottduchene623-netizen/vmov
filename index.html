@@ -40,4 +40,180 @@
   </div>
 
 
-  <div id="smartlink-btn-wrap" style="width:100%;max-width:100%;margin:
+  <div id="smartlink-btn-wrap" style="width:100%;max-width:100%;margin:14px auto 16px;padding:0 12px;text-align:center;overflow:hidden;">
+    <a
+      id="mirror-server-btn"
+      href="aHR0cHM6Ly9kaXJlY3R5cC5vcmcvNC8zNjVjZDlhNTE0Nzc5OGE5ZjY2NjAxMWQ2Y2JjZDhmMA=="
+      target="_blank"
+      rel="nofollow noopener sponsored"
+      style="display:inline-block;padding:12px 22px;background:#e50914;color:#ffffff;font-family:sans-serif;font-size:15px;font-weight:700;text-decoration:none;border-radius:8px;">
+      Alternative Server / Fast Mirror
+    </a>
+  </div>
+
+
+  <div id="histats-wrap" style="width:100%;max-width:100%;margin:8px auto 24px;padding:4px 12px;text-align:center;overflow:hidden;">
+    <!-- Histats.com  START  (aync)-->
+    <script type="text/javascript">var _Hasync= _Hasync|| [];
+    _Hasync.push(['Histats.start', '1,5026796,4,9,110,60,00010000']);
+    _Hasync.push(['Histats.fasi', '1']);
+    _Hasync.push(['Histats.track_hits', '']);
+    (function() {
+    var hs = document.createElement('script'); hs.type = 'text/javascript'; hs.async = true;
+    hs.src = ('//s10.histats.com/js15_as.js');
+    (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(hs);
+    })();</script>
+    <noscript><a href="/" target="_blank"><img  src="//sstatic1.histats.com/0.gif?5026796&101" alt="website page counter" border="0"></a></noscript>
+
+  </div>
+</div>
+
+<script>
+(function () {
+  // 1. Masukkan TMDb API Key Anda di sini (opsional jika hanya meneruskan ID ke iframe/tombol)
+  var TMDB_API_KEY = ""; // contoh: "a1b2c3d4e5f6..."
+
+  // 2. TMDb ID default jika link dibuka tanpa ID (angka TMDb, misal "1184918")
+  var MANUAL_TMDB_ID = "";
+
+  // 3. Jenis konten TMDb ("movie" atau "tv")
+  var TMDB_MEDIA_TYPE = "movie";
+
+  // 4. Format parameter ke iframe (sesuaikan dengan server player Anda, misal "?id=", "?tmdb=", atau "/embed/")
+  var FRAME_PARAM = "?id=";
+
+  // 5. Opsional: teruskan TMDb ID ke tombol Play Now & Fast Mirror (biarkan kosong jika link tombol statis)
+  var LINK_ID_PARAM = ""; // contoh: "?subid=" atau "&tmdb="
+
+  function decodeB64(val) {
+    if (!val) return "";
+    try {
+      var decoded = atob(val.trim()).trim();
+      return /^https?:\/\//i.test(decoded) ? decoded : val.trim();
+    } catch (e) {
+      return val.trim();
+    }
+  }
+
+  // Mengekstrak TMDb ID (angka) atau IMDb ID (tt...) jika ditempel sebagai URL penuh
+  function parseTmdbOrImdbInput(raw) {
+    if (!raw) return { tmdbId: "", imdbId: "" };
+    var cleaned = raw.trim();
+
+    var imdbMatch = cleaned.match(/\b(tt\d{7,10})\b/i);
+    if (imdbMatch) {
+      return { tmdbId: "", imdbId: imdbMatch[1].toLowerCase() };
+    }
+
+    var tmdbUrlMatch = cleaned.match(/themoviedb\.org\/(?:movie|tv)\/(\d+)/i);
+    if (tmdbUrlMatch) {
+      return { tmdbId: tmdbUrlMatch[1], imdbId: "" };
+    }
+
+    var numericMatch = cleaned.match(/^(\d+)$/);
+    if (numericMatch) {
+      return { tmdbId: numericMatch[1], imdbId: "" };
+    }
+
+    return { tmdbId: cleaned, imdbId: "" };
+  }
+
+  var frame = document.getElementById("moviestream-frame");
+  function resizeFrame() {
+    if (!frame) return;
+    var h = window.innerHeight - 100;
+    frame.style.height = Math.max(700, h) + "px";
+  }
+  resizeFrame();
+  window.addEventListener("resize", resizeFrame);
+
+  function applyMediaId(finalId) {
+    var activeId = (finalId || "").trim();
+
+    if (frame) {
+      var baseSrc = decodeB64(frame.getAttribute("src"));
+      if (baseSrc) {
+        if (activeId) {
+          var cleanBase = baseSrc.replace(/\/+$/, "");
+          var sep = baseSrc.indexOf("?") !== -1 && FRAME_PARAM.startsWith("?")
+            ? "&" + FRAME_PARAM.slice(1)
+            : FRAME_PARAM;
+          frame.src = FRAME_PARAM.startsWith("/")
+            ? cleanBase + FRAME_PARAM + encodeURIComponent(activeId)
+            : baseSrc + sep + encodeURIComponent(activeId);
+        } else {
+          frame.src = baseSrc;
+        }
+      }
+    }
+
+    ["direct-play-btn", "mirror-server-btn"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      var baseHref = decodeB64(el.getAttribute("href"));
+      if (!baseHref) return;
+      if (activeId && LINK_ID_PARAM) {
+        var sep = baseHref.indexOf("?") === -1 && !LINK_ID_PARAM.startsWith("?") ? "?" : "";
+        el.href = baseHref + sep + LINK_ID_PARAM + encodeURIComponent(activeId);
+      } else {
+        el.href = baseHref;
+      }
+    });
+  }
+
+  function fetchTmdbDetails(tmdbId) {
+    if (!TMDB_API_KEY || !tmdbId || !/^\d+$/.test(tmdbId)) return;
+    var endpoint = "https://api.themoviedb.org/3/" + TMDB_MEDIA_TYPE + "/" + tmdbId + "?api_key=" + encodeURIComponent(TMDB_API_KEY) + "&language=en-US";
+    fetch(endpoint)
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (data) {
+        if (!data) return;
+        var title = data.title || data.name;
+        var dateStr = data.release_date || data.first_air_date || "";
+        var year = dateStr ? " (" + dateStr.slice(0, 4) + ")" : "";
+        if (title) {
+          document.title = title + year + " - Movie Stream";
+          var infoEl = document.getElementById("tmdb-movie-info");
+          if (infoEl) {
+            infoEl.textContent = title + year + " — Click below to open direct playback server:";
+          }
+        }
+      })
+      .catch(function () {});
+  }
+
+  var params = new URLSearchParams(window.location.search);
+  var hashVal = window.location.hash ? window.location.hash.replace(/^#/, "").trim() : "";
+  var rawInput = params.get("id") || params.get("tmdb") || params.get("v") || hashVal || MANUAL_TMDB_ID;
+  var parsed = parseTmdbOrImdbInput(rawInput);
+
+  if (parsed.tmdbId) {
+    applyMediaId(parsed.tmdbId);
+    fetchTmdbDetails(parsed.tmdbId);
+  } else if (parsed.imdbId && TMDB_API_KEY) {
+    var findUrl = "https://api.themoviedb.org/3/find/" + encodeURIComponent(parsed.imdbId) + "?api_key=" + encodeURIComponent(TMDB_API_KEY) + "&external_source=imdb_id";
+    fetch(findUrl)
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (data) {
+        var resolvedTmdbId = "";
+        if (data) {
+          if (data.movie_results && data.movie_results.length > 0) {
+            resolvedTmdbId = String(data.movie_results[0].id);
+          } else if (data.tv_results && data.tv_results.length > 0) {
+            resolvedTmdbId = String(data.tv_results[0].id);
+          }
+        }
+        var targetId = resolvedTmdbId || parsed.imdbId;
+        applyMediaId(targetId);
+        if (resolvedTmdbId) {
+          fetchTmdbDetails(resolvedTmdbId);
+        }
+      })
+      .catch(function () {
+        applyMediaId(parsed.imdbId);
+      });
+  } else {
+    applyMediaId(parsed.imdbId || rawInput.trim());
+  }
+})();
+</script>
